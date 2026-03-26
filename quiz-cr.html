@@ -1,0 +1,1156 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Quiz Examen Civique</title>
+<style>
+  :root {
+    --blue: #2563eb;
+    --red: #dc2626;
+    --white: #ffffff;
+    --bg: #f5f5f5;
+    --card: #ffffff;
+    --correct: #18753c;
+    --wrong: #ce0500;
+    --border: #ddd;
+    --text: #1e1e1e;
+    --muted: #666;
+    --orange: #e57300;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.5;
+    min-height: 100dvh;
+  }
+  .top-bar {
+    height: 4px;
+    background: linear-gradient(to right, var(--blue), #7c3aed, var(--orange));
+  }
+  header {
+    background: var(--blue);
+    color: white;
+    padding: 1.2rem 1rem;
+    text-align: center;
+  }
+  header h1 { font-size: 1.3rem; font-weight: 700; }
+  header p { font-size: 0.82rem; opacity: 0.8; margin-top: 0.2rem; }
+  .container { max-width: 750px; margin: 0 auto; padding: 1rem; }
+  .view { display: none; }
+  .view.active { display: block; }
+
+  /* ---- MODE SELECT ---- */
+  #modeSelect { text-align: center; padding-top: 2rem; }
+  #modeSelect h2 { font-size: 1.3rem; margin-bottom: 0.5rem; color: var(--blue); }
+  #modeSelect .subtitle { color: var(--muted); font-size: 0.9rem; margin-bottom: 1.5rem; }
+  .mode-cards { display: grid; gap: 1rem; grid-template-columns: 1fr 1fr; margin-bottom: 1.5rem; }
+  .mode-card {
+    background: var(--card);
+    border: 2px solid var(--border);
+    border-radius: 12px;
+    padding: 1.5rem 1rem;
+    cursor: pointer;
+    transition: border-color 0.15s, box-shadow 0.15s;
+    text-align: center;
+  }
+  .mode-card:hover { border-color: var(--blue); box-shadow: 0 2px 12px rgba(0,0,145,0.1); }
+  .mode-card .mode-icon { font-size: 2rem; margin-bottom: 0.6rem; }
+  .mode-card h3 { font-size: 1.05rem; color: var(--blue); margin-bottom: 0.3rem; }
+  .mode-card p { font-size: 0.82rem; color: var(--muted); line-height: 1.4; }
+  .mode-card.exam-card { border-color: var(--orange); }
+  .mode-card.exam-card:hover { box-shadow: 0 2px 12px rgba(229,115,0,0.15); }
+  .mode-card.exam-card h3 { color: var(--orange); }
+
+  .disclaimer-box {
+    background: #fff8f0;
+    border: 1px solid #f0d0a0;
+    border-radius: 8px;
+    padding: 0.8rem 1rem;
+    font-size: 0.8rem;
+    color: #6b4400;
+    text-align: left;
+    margin-bottom: 1rem;
+    line-height: 1.5;
+  }
+  .disclaimer-box strong { color: #a04000; }
+
+  .privacy-box {
+    background: #f0f4ff;
+    border: 1px solid #c0d0f0;
+    border-radius: 8px;
+    padding: 0.8rem 1rem;
+    font-size: 0.78rem;
+    color: #333;
+    text-align: left;
+    margin-bottom: 1rem;
+    line-height: 1.5;
+  }
+  .privacy-box strong { color: var(--blue); }
+
+  .history-link {
+    display: inline-block;
+    margin-top: 0.5rem;
+    font-size: 0.85rem;
+    color: var(--blue);
+    cursor: pointer;
+    text-decoration: underline;
+  }
+  .history-link:hover { opacity: 0.7; }
+
+  /* ---- HOME (practice section select) ---- */
+  #home { text-align: center; padding-top: 1.5rem; }
+  #home h2 { font-size: 1.2rem; margin-bottom: 1rem; color: var(--blue); }
+  .section-grid {
+    display: grid; gap: 0.7rem;
+    grid-template-columns: 1fr;
+    margin-bottom: 1.5rem;
+    text-align: left;
+  }
+  .section-btn {
+    display: flex; align-items: center; gap: 0.7rem;
+    background: var(--card);
+    border: 2px solid var(--border);
+    border-radius: 8px;
+    padding: 0.8rem 1rem;
+    cursor: pointer;
+    font-size: 0.95rem;
+    transition: border-color 0.15s;
+  }
+  .section-btn:hover { border-color: var(--blue); }
+  .section-btn.selected { border-color: var(--blue); background: #f0f0ff; }
+  .section-btn .num {
+    background: var(--blue); color: white;
+    width: 28px; height: 28px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 0.8rem; font-weight: 700; flex-shrink: 0;
+  }
+  .section-btn .count { margin-left: auto; color: var(--muted); font-size: 0.8rem; flex-shrink: 0; }
+
+  .btn-row { display: flex; gap: 0.5rem; justify-content: center; flex-wrap: wrap; }
+  .start-btn, .restart-btn, .back-btn, .exam-btn {
+    display: inline-block;
+    background: var(--blue);
+    color: white;
+    border: none;
+    padding: 0.8rem 2rem;
+    border-radius: 6px;
+    font-size: 1rem;
+    cursor: pointer;
+    font-weight: 600;
+    margin: 0.3rem;
+  }
+  .start-btn:hover, .restart-btn:hover, .back-btn:hover, .exam-btn:hover { opacity: 0.9; }
+  .start-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+  .back-btn { background: var(--muted); }
+  .exam-btn { background: var(--orange); }
+  .select-all-row { margin-bottom: 0.8rem; }
+  .select-all-row label { cursor: pointer; font-size: 0.9rem; color: var(--blue); font-weight: 600; }
+
+  /* ---- QUIZ ---- */
+  .progress-bar {
+    background: var(--border);
+    border-radius: 4px;
+    height: 8px;
+    margin-bottom: 1rem;
+    overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%; background: var(--blue);
+    transition: width 0.3s;
+    border-radius: 4px;
+  }
+  .progress-fill.exam { background: var(--orange); }
+  .progress-text {
+    font-size: 0.85rem; color: var(--muted);
+    margin-bottom: 0.5rem;
+    display: flex; justify-content: space-between;
+  }
+  .exam-badge {
+    display: inline-block;
+    background: var(--orange);
+    color: white;
+    font-size: 0.7rem;
+    font-weight: 700;
+    padding: 0.15rem 0.5rem;
+    border-radius: 4px;
+    margin-bottom: 0.8rem;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+  .q-card {
+    background: var(--card);
+    border-radius: 10px;
+    padding: 1.5rem;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.08);
+    margin-bottom: 1rem;
+  }
+  .q-section-tag {
+    display: inline-block;
+    background: #eee;
+    color: var(--muted);
+    font-size: 0.75rem;
+    padding: 0.15rem 0.5rem;
+    border-radius: 4px;
+    margin-bottom: 0.6rem;
+    font-weight: 600;
+  }
+  .q-card h3 { font-size: 1.1rem; margin-bottom: 1rem; }
+  .choices { display: grid; gap: 0.5rem; }
+  .choice-btn {
+    display: block;
+    width: 100%;
+    text-align: left;
+    background: var(--bg);
+    border: 2px solid var(--border);
+    border-radius: 8px;
+    padding: 0.75rem 1rem;
+    font-size: 0.95rem;
+    cursor: pointer;
+    transition: border-color 0.15s, background 0.15s;
+    line-height: 1.4;
+  }
+  .choice-btn:hover:not(.locked) { border-color: var(--blue); background: #f0f0ff; }
+  .choice-btn.locked { cursor: default; }
+  .choice-btn.correct { border-color: var(--correct); background: #e6f5ec; }
+  .choice-btn.wrong { border-color: var(--wrong); background: #fde8e8; }
+  .choice-btn .prefix {
+    display: inline-block; font-weight: 700; margin-right: 0.4rem;
+    min-width: 1.2rem;
+  }
+  .feedback {
+    margin-top: 0.8rem;
+    padding: 0.6rem 0.8rem;
+    border-radius: 6px;
+    font-size: 0.9rem;
+    display: none;
+  }
+  .feedback.show { display: block; }
+  .feedback.ok { background: #e6f5ec; color: var(--correct); }
+  .feedback.ko { background: #fde8e8; color: var(--wrong); }
+  .next-btn {
+    display: none;
+    margin-top: 1rem;
+    background: var(--blue);
+    color: white;
+    border: none;
+    padding: 0.6rem 1.5rem;
+    border-radius: 6px;
+    font-size: 0.95rem;
+    cursor: pointer;
+    font-weight: 600;
+  }
+  .next-btn.exam { background: var(--orange); }
+  .next-btn:hover { opacity: 0.9; }
+
+  /* ---- RESULTS ---- */
+  #results { text-align: center; padding-top: 1rem; }
+  .score-circle {
+    width: 150px; height: 150px;
+    border-radius: 50%;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    margin: 1rem auto;
+    font-size: 2rem; font-weight: 800;
+    border: 6px solid;
+  }
+  .score-circle.pass { border-color: var(--correct); color: var(--correct); }
+  .score-circle.fail { border-color: var(--wrong); color: var(--wrong); }
+  .score-circle small { font-size: 0.8rem; font-weight: 400; }
+  #results h2 { margin-bottom: 0.5rem; }
+  #results p { color: var(--muted); margin-bottom: 1rem; }
+  .review-section { text-align: left; margin-top: 2rem; }
+  .review-section h3 { font-size: 1rem; margin-bottom: 0.8rem; color: var(--blue); }
+  .review-item {
+    background: var(--card);
+    border-radius: 8px;
+    padding: 0.8rem 1rem;
+    margin-bottom: 0.5rem;
+    border-left: 4px solid;
+    font-size: 0.9rem;
+  }
+  .review-item.ok { border-left-color: var(--correct); }
+  .review-item.ko { border-left-color: var(--wrong); }
+
+  /* ---- HISTORY ---- */
+  #history { padding-top: 1.5rem; }
+  #history h2 { font-size: 1.2rem; margin-bottom: 0.3rem; color: var(--blue); text-align: center; }
+  #history .subtitle { color: var(--muted); font-size: 0.85rem; margin-bottom: 1.5rem; text-align: center; }
+  .history-tabs { display: flex; gap: 0.5rem; margin-bottom: 1rem; justify-content: center; }
+  .history-tab {
+    padding: 0.5rem 1.2rem;
+    border-radius: 6px;
+    border: 2px solid var(--border);
+    background: var(--card);
+    cursor: pointer;
+    font-size: 0.85rem;
+    font-weight: 600;
+    transition: all 0.15s;
+  }
+  .history-tab.active { border-color: var(--blue); background: #f0f0ff; color: var(--blue); }
+  .history-tab:hover { border-color: var(--blue); }
+  .run-card {
+    background: var(--card);
+    border-radius: 10px;
+    padding: 1rem 1.2rem;
+    margin-bottom: 0.8rem;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.06);
+    border-left: 4px solid var(--border);
+    cursor: pointer;
+    transition: box-shadow 0.15s;
+  }
+  .run-card:hover { box-shadow: 0 2px 8px rgba(0,0,0,0.12); }
+  .run-card.pass { border-left-color: var(--correct); }
+  .run-card.fail { border-left-color: var(--wrong); }
+  .run-card .run-header {
+    display: flex; justify-content: space-between; align-items: center;
+    margin-bottom: 0.4rem;
+  }
+  .run-card .run-date { font-size: 0.8rem; color: var(--muted); }
+  .run-card .run-score { font-weight: 700; font-size: 1rem; }
+  .run-card .run-score.pass { color: var(--correct); }
+  .run-card .run-score.fail { color: var(--wrong); }
+  .run-card .run-mode {
+    display: inline-block;
+    font-size: 0.7rem;
+    font-weight: 700;
+    padding: 0.1rem 0.4rem;
+    border-radius: 3px;
+    text-transform: uppercase;
+  }
+  .run-card .run-mode.exam { background: #fff0e0; color: var(--orange); }
+  .run-card .run-mode.practice { background: #f0f0ff; color: var(--blue); }
+  .run-card .run-details { font-size: 0.82rem; color: var(--muted); }
+  .run-errors { margin-top: 0.6rem; padding-top: 0.6rem; border-top: 1px solid #eee; display: none; }
+  .run-errors.open { display: block; }
+  .run-error-item {
+    font-size: 0.82rem;
+    padding: 0.4rem 0;
+    border-bottom: 1px solid #f5f5f5;
+  }
+  .run-error-item:last-child { border-bottom: none; }
+  .run-error-item .err-q { font-weight: 600; margin-bottom: 0.15rem; }
+  .run-error-item .err-yours { color: var(--wrong); }
+  .run-error-item .err-correct { color: var(--correct); }
+  .empty-history { text-align: center; color: var(--muted); padding: 3rem 1rem; font-size: 0.95rem; }
+  .clear-btn {
+    display: inline-block;
+    background: transparent;
+    color: var(--wrong);
+    border: 1px solid var(--wrong);
+    padding: 0.4rem 1rem;
+    border-radius: 6px;
+    font-size: 0.82rem;
+    cursor: pointer;
+    font-weight: 600;
+    margin-top: 1rem;
+  }
+  .clear-btn:hover { background: #fde8e8; }
+
+  /* ---- STATS BAR ---- */
+  .stats-bar {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 0.7rem;
+    margin-bottom: 1.5rem;
+  }
+  .stat-card {
+    background: var(--card);
+    border-radius: 8px;
+    padding: 0.8rem;
+    text-align: center;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+  }
+  .stat-card .stat-num { font-size: 1.4rem; font-weight: 800; color: var(--blue); }
+  .stat-card .stat-label { font-size: 0.72rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.3px; }
+
+  /* ---- RESPONSIVE ---- */
+  @media (max-width: 600px) {
+    .mode-cards { grid-template-columns: 1fr; }
+    .q-card { padding: 1rem; }
+    header h1 { font-size: 1.1rem; }
+    header { padding: 1rem; }
+    .score-circle { width: 120px; height: 120px; font-size: 1.6rem; }
+    .stats-bar { grid-template-columns: 1fr 1fr 1fr; gap: 0.4rem; }
+    .stat-card { padding: 0.6rem 0.3rem; }
+    .stat-card .stat-num { font-size: 1.1rem; }
+    .stat-card .stat-label { font-size: 0.65rem; }
+    .btn-row { flex-direction: column; align-items: stretch; }
+    .btn-row button { margin: 0.2rem 0; }
+  }
+  @media (max-width: 360px) {
+    .container { padding: 0.6rem; }
+    .choice-btn { padding: 0.6rem 0.8rem; font-size: 0.88rem; }
+  }
+</style>
+</head>
+<body>
+
+<div class="top-bar"></div>
+<header>
+  <h1>Quiz Examen Civique</h1>
+  <p>Entraînement non officiel aux questions civiques</p>
+</header>
+
+<div class="container">
+
+  <!-- MODE SELECTION -->
+  <div class="view active" id="modeSelect">
+    <h2>Choisissez votre mode</h2>
+    <p class="subtitle">Révisez librement ou testez-vous en conditions d'examen</p>
+
+    <div class="mode-cards">
+      <div class="mode-card" onclick="showPractice()">
+        <div class="mode-icon">📚</div>
+        <h3>Entraînement libre</h3>
+        <p>Choisissez les thématiques et révisez à votre rythme avec toutes les questions disponibles.</p>
+      </div>
+      <div class="mode-card exam-card" onclick="startExam()">
+        <div class="mode-icon">📝</div>
+        <h3>Examen blanc</h3>
+        <p>40 questions comme le jour de l'examen. Priorise automatiquement vos points faibles.</p>
+      </div>
+    </div>
+
+    <div class="disclaimer-box">
+      <strong>Avertissement :</strong> Cet outil n'est <strong>pas officiel</strong>. Il a été créé à des fins d'entraînement à partir de la liste de questions publiée sur le site officiel de l'administration française. Il n'est ni affilié ni approuvé par aucune institution gouvernementale. Les conditions réelles de l'examen peuvent différer.
+    </div>
+
+    <div class="privacy-box">
+      <strong>Vos données restent sur votre appareil.</strong> Aucune information n'est envoyée à un serveur. L'historique de vos sessions est stocké localement dans votre navigateur (localStorage). Si vous changez de navigateur, utilisez la navigation privée, ou effacez les données du site, votre historique sera perdu.
+    </div>
+
+    <span class="history-link" onclick="showHistory()">Voir l'historique de mes sessions</span>
+  </div>
+
+  <!-- PRACTICE: SECTION SELECT -->
+  <div class="view" id="home">
+    <h2>Choisissez les thématiques</h2>
+    <div class="select-all-row">
+      <label><input type="checkbox" id="selectAll" checked> Tout sélectionner</label>
+    </div>
+    <div class="section-grid" id="sectionGrid"></div>
+    <div class="btn-row">
+      <button class="start-btn" id="startBtn" onclick="startQuiz()">Commencer le quiz</button>
+      <button class="back-btn" onclick="showModeSelect()">Retour</button>
+    </div>
+  </div>
+
+  <!-- QUIZ -->
+  <div class="view" id="quiz">
+    <div id="examBadgeArea"></div>
+    <div class="progress-text">
+      <span id="qCounter"></span>
+      <span id="scoreCounter"></span>
+    </div>
+    <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+    <div class="q-card">
+      <div class="q-section-tag" id="qSection"></div>
+      <h3 id="qText"></h3>
+      <div class="choices" id="choices"></div>
+      <div class="feedback" id="feedback"></div>
+      <button class="next-btn" id="nextBtn" onclick="nextQuestion()">Question suivante</button>
+    </div>
+  </div>
+
+  <!-- RESULTS -->
+  <div class="view" id="results">
+    <div id="resultsBadgeArea"></div>
+    <h2 id="resultsTitle"></h2>
+    <div class="score-circle" id="scoreCircle">
+      <span id="scoreNum"></span>
+      <small id="scoreDenom"></small>
+    </div>
+    <p id="resultsSub"></p>
+    <div class="btn-row">
+      <button class="restart-btn" onclick="restartSameMode()">Recommencer</button>
+      <button class="back-btn" onclick="showModeSelect()">Changer de mode</button>
+    </div>
+    <div class="review-section" id="reviewSection">
+      <h3>Détail des erreurs</h3>
+      <div id="reviewList"></div>
+    </div>
+  </div>
+
+  <!-- HISTORY -->
+  <div class="view" id="history">
+    <h2>Historique des sessions</h2>
+    <p class="subtitle">Vos résultats restent sur cet appareil et ce navigateur uniquement</p>
+    <div class="stats-bar" id="statsBar"></div>
+    <div class="history-tabs">
+      <div class="history-tab active" data-filter="all" onclick="filterHistory('all',this)">Tout</div>
+      <div class="history-tab" data-filter="exam" onclick="filterHistory('exam',this)">Examens</div>
+      <div class="history-tab" data-filter="practice" onclick="filterHistory('practice',this)">Entraînement</div>
+    </div>
+    <div id="historyList"></div>
+    <div style="text-align:center">
+      <button class="back-btn" onclick="showModeSelect()" style="margin-top:1rem">Retour</button>
+      <br>
+      <button class="clear-btn" id="clearHistoryBtn" onclick="clearHistory()">Effacer tout l'historique</button>
+    </div>
+  </div>
+</div>
+
+<script>
+var SECTIONS = [
+  "Principes et valeurs de la République",
+  "Système institutionnel et politique",
+  "Droits et devoirs",
+  "Histoire, géographie et culture",
+  "Vivre dans la société française"
+];
+
+var DB = [
+  {s:0,q:"Que signifie la participation citoyenne ?",a:"Voter et participer à la vie démocratique ou associative",w:["Payer ses impôts uniquement","Obéir au gouvernement sans poser de questions","Regarder les informations à la télévision"]},
+  {s:0,q:"Qu'est-ce que la liberté d'expression ?",a:"Exprimer ses opinions dans le respect de la loi",w:["Dire tout ce que l'on veut sans aucune limite","Exprimer ses opinions uniquement en privé","Le droit de publier des informations fausses"]},
+  {s:0,q:"À quoi sert un titre de séjour ?",a:"Prouver le droit de séjourner en France",w:["Prouver sa nationalité française","Obtenir le droit de vote","Voyager librement dans tous les pays du monde"]},
+  {s:0,q:"Qu'est-ce que la liberté de circulation ?",a:"Se déplacer librement dans le cadre de la loi",w:["Conduire sans permis de conduire","Entrer dans n'importe quel bâtiment sans autorisation","Franchir les frontières sans document d'identité"]},
+  {s:0,q:"Que représente un site internet affichant le symbole de la République ?",a:"Un site officiel de l'État ou de la République française",w:["Un site commercial privé","Un blog personnel","Un site d'information indépendant"]},
+  {s:0,q:"« Aux armes, … ! » Quel mot complète ce vers de la Marseillaise ?",a:"Citoyens",w:["Soldats","Français","Patriotes"]},
+  {s:0,q:"« Allons enfants de la patrie, … » Quelle est la suite ?",a:"Le jour de gloire est arrivé",w:["La liberté nous appelle","Marchons vers la victoire","Défendons notre pays"]},
+  {s:0,q:"Qu'est-ce que la liberté individuelle ?",a:"Faire ses choix de vie tant qu'on respecte la loi",w:["Faire tout ce que l'on veut sans restriction","Ne dépendre de personne, y compris de la loi","Vivre seul sans obligations envers la société"]},
+  {s:0,q:"Que dit la loi sur la pratique de la religion en France ?",a:"Chacun est libre de croire ou de ne pas croire",w:["Il est obligatoire de pratiquer une religion","Seules certaines religions sont autorisées","La religion est interdite en France"]},
+  {s:0,q:"Un élève peut-il refuser de faire du sport mixte à l'école publique ?",a:"Non",w:["Oui, si ses parents le demandent","Oui, pour des raisons religieuses","Non, sauf avec un certificat médical"]},
+  {s:0,q:"Quelle est la devise de la République française ?",a:"Liberté, Égalité, Fraternité",w:["Honneur, Patrie, Valeur","Liberté, Justice, Solidarité","Travail, Famille, Patrie"]},
+  {s:0,q:"Un homme peut-il répudier sa femme en France ?",a:"Non, la répudiation est interdite en France",w:["Oui, devant un tribunal","Non, sauf devant un juge aux affaires familiales","Oui, avec l'accord de la famille"]},
+  {s:0,q:"À quoi servent les impôts ?",a:"Ils financent les services publics et les dépenses publiques",w:["Ils servent uniquement à payer les fonctionnaires","Ils sont redistribués à parts égales à chaque citoyen","Ils financent exclusivement l'armée"]},
+  {s:0,q:"A-t-on le droit de brûler publiquement un drapeau français ?",a:"Non, c'est interdit et sanctionnable",w:["Oui, au titre de la liberté d'expression","Non, sauf lors d'une manifestation déclarée","Oui, en dehors des bâtiments publics"]},
+  {s:0,q:"Comment la France lutte-t-elle contre les discriminations ?",a:"L'État interdit et sanctionne les discriminations",w:["L'État laisse les entreprises s'auto-réguler","Seuls les citoyens peuvent porter plainte, l'État n'intervient pas","Les discriminations ne sont pas punies par la loi"]},
+  {s:0,q:"Qui est Marianne ?",a:"La représentation symbolique de la République",w:["Une reine de France","La première présidente de la République","Une sainte patronne de la France"]},
+  {s:0,q:"Qu'est-ce que la liberté d'association ?",a:"Le droit de créer ou de rejoindre une association",w:["Le droit de créer une entreprise","Le droit de se réunir uniquement dans un cadre politique","Le droit de former un parti politique"]},
+  {s:0,q:"Qu'est-ce que la liberté ?",a:"Faire ce que l'on veut dans le respect de la loi et d'autrui",w:["Faire absolument tout ce que l'on veut","Ne pas avoir à travailler","Ne pas avoir de responsabilités"]},
+  {s:0,q:"Qu'est-ce que la Marseillaise ?",a:"L'hymne national de la France",w:["Une chanson populaire de Marseille","Le nom du drapeau français","Un monument parisien"]},
+  {s:0,q:"Sur quel type de document peut-on voir Marianne ?",a:"Sur des documents officiels, timbres et en mairie",w:["Uniquement sur les billets de banque","Sur les passeports étrangers","Sur les cartes bancaires privées"]},
+  {s:0,q:"Un employeur peut-il refuser d'embaucher une femme parce qu'elle est une femme ?",a:"Non, c'est illégal et discriminatoire",w:["Oui, dans certains secteurs d'activité","Non, sauf pour certains emplois réservés par la loi","Oui, si l'entreprise a moins de 10 salariés"]},
+  {s:0,q:"Que signifie l'égalité en France ?",a:"Mêmes droits et mêmes devoirs pour tous",w:["Tout le monde gagne le même salaire","Tout le monde a le même métier","Les hommes ont plus de droits que les femmes"]},
+  {s:0,q:"Quelle est la place du français en France ?",a:"Le français est la langue de la République",w:["Le français est une langue régionale parmi d'autres","Le français n'a pas de statut officiel","Chaque région a sa propre langue officielle"]},
+  {s:0,q:"Quels sont les symboles officiels de la République française ?",a:"Drapeau tricolore, Marseillaise, devise, Marianne, 14 juillet",w:["Le coq, la Tour Eiffel, le béret","La fleur de lys, le château de Versailles","L'euro, le TGV, la baguette"]},
+  {s:0,q:"Peut-on insulter publiquement quelqu'un parce qu'il est différent ?",a:"Non",w:["Oui, grâce à la liberté d'expression","Oui, tant que ce n'est pas physique","Non, sauf dans le cadre d'un débat public"]},
+  {s:0,q:"Quel est le régime politique de la France ?",a:"Une République",w:["Une monarchie constitutionnelle","Un empire","Une dictature parlementaire"]},
+  {s:0,q:"Pourquoi la laïcité est-elle appliquée à l'école publique ?",a:"Pour garantir neutralité, égalité et liberté de conscience",w:["Pour interdire toutes les religions","Pour imposer l'athéisme aux élèves","Pour empêcher les discussions sur la religion"]},
+  {s:0,q:"En quelle année a été votée la loi de séparation des Églises et de l'État ?",a:"1905",w:["1789","1848","1958"]},
+  {s:0,q:"A-t-on le droit de ne pas croire en une religion en France ?",a:"Oui",w:["Non, il faut choisir une religion","Oui, mais uniquement dans le cadre privé","Seulement si on ne le dit pas publiquement"]},
+  {s:0,q:"Quel droit est garanti par la laïcité ?",a:"La liberté de conscience et de religion",w:["Le droit de vote","Le droit au logement","Le droit au travail"]},
+  {s:0,q:"Qui peut porter des signes religieux ostensibles à l'école publique ?",a:"Personne : ni les élèves, ni les agents publics",w:["Tout le monde","Seulement les enseignants","Seulement les élèves majeurs"]},
+  {s:0,q:"Que signifie la neutralité de l'État en matière de religion ?",a:"L'État ne favorise aucune religion",w:["L'État interdit toutes les religions","L'État choisit une religion officielle","L'État finance toutes les religions également"]},
+  {s:0,q:"Un usager du service public en mairie peut-il exprimer ses convictions religieuses ?",a:"Oui, dans le respect de l'ordre public",w:["Non, c'est totalement interdit","Seulement s'il est de nationalité française","Seulement en dehors des horaires d'ouverture"]},
+  {s:0,q:"Qui doit respecter la neutralité religieuse en préfecture ?",a:"Les agents publics",w:["Uniquement les usagers","Personne","Les élus uniquement"]},
+  {s:0,q:"Les agents publics doivent-ils être neutres en matière de religion ?",a:"Oui, ils doivent être neutres",w:["Non, ils peuvent afficher leurs convictions","Seulement les agents en uniforme","Seulement pendant les élections"]},
+  {s:0,q:"Que garantit la laïcité ?",a:"La liberté de conscience et l'égalité de tous",w:["La suprématie de l'athéisme","L'interdiction de toutes les religions","Le financement des lieux de culte par l'État"]},
+  {s:0,q:"A-t-on le droit de changer de religion en France ?",a:"Oui",w:["Oui, mais uniquement à la majorité","Non, c'est interdit","Oui, avec l'autorisation du préfet"]},
+  {s:0,q:"Qu'est-ce que la laïcité ?",a:"La séparation des religions et de l'État, et la neutralité de l'État",w:["L'interdiction de pratiquer une religion","L'obligation de ne croire en rien","Le contrôle des religions par le gouvernement"]},
+  {s:0,q:"Qu'interdit la Charte de la laïcité à l'école ?",a:"Les signes ou tenues manifestant ostensiblement une appartenance religieuse",w:["Toute discussion sur la religion","Le port de tout vêtement personnel","Les cours d'histoire des religions"]},
+  {s:0,q:"Que dit l'article 1er de la Constitution ?",a:"La France est une République indivisible, laïque, démocratique et sociale",w:["La France est une monarchie constitutionnelle","Tous les citoyens doivent payer des impôts","Le président est élu pour 7 ans"]},
+
+  {s:1,q:"Qu'est-ce que l'État de droit ?",a:"Tout le monde est soumis à la loi, y compris l'État",w:["Seuls les citoyens doivent respecter la loi","L'État décide de la loi et n'y est pas soumis","Le droit est réservé aux magistrats"]},
+  {s:1,q:"Un président de la République ayant commis un crime peut-il être poursuivi ?",a:"Oui, selon les règles prévues par la Constitution",w:["Non, le président a une immunité absolue et permanente","Non, seul le peuple peut le juger","Oui, mais uniquement après sa mort"]},
+  {s:1,q:"La loi est l'expression de quoi ?",a:"La volonté générale",w:["La volonté du président","La volonté du Premier ministre","La volonté des juges"]},
+  {s:1,q:"Quelle est la durée du mandat du maire et du conseil municipal ?",a:"6 ans",w:["4 ans","5 ans","7 ans"]},
+  {s:1,q:"Que garantit l'État de droit ?",a:"La protection des libertés et l'égalité devant la loi",w:["Le plein emploi pour tous","La gratuité de tous les services","Le contrôle total de l'État sur les citoyens"]},
+  {s:1,q:"Peut-on voter à la place d'une autre personne ?",a:"Non",w:["Oui, avec une simple lettre","Non, sauf si la personne est hospitalisée","Oui, à condition d'avoir sa carte d'identité"]},
+  {s:1,q:"Le vote est-il obligatoire en France ?",a:"Non",w:["Oui, sous peine d'amende","Oui, pour les élections présidentielles","Non, mais une amende est prévue en cas d'abstention"]},
+  {s:1,q:"Le président de la République peut-il rester au pouvoir au-delà de son mandat ?",a:"Non",w:["Oui, en cas de crise nationale","Non, sauf en cas de guerre","Oui, avec l'accord du Parlement"]},
+  {s:1,q:"Qui dirige l'action du Gouvernement ?",a:"Le Premier ministre",w:["Le président de la République","Le président de l'Assemblée nationale","Le Défenseur des droits"]},
+  {s:1,q:"Qui nomme le Premier ministre ?",a:"Le président de la République",w:["L'Assemblée nationale","Le Sénat","Le peuple par référendum"]},
+  {s:1,q:"Quelle est l'organisation administrative de la France ?",a:"Communes, départements, régions, État",w:["Provinces, cantons, districts","Villes, comtés, États fédérés","Arrondissements, préfectures, ministères"]},
+  {s:1,q:"Quel est le rôle du pouvoir législatif ?",a:"Voter les lois",w:["Appliquer les lois","Juger les infractions","Nommer les ministres"]},
+  {s:1,q:"Pourquoi sépare-t-on les trois pouvoirs ?",a:"Pour éviter la concentration des pouvoirs et protéger la démocratie",w:["Pour créer plus d'emplois publics","Pour ralentir les décisions politiques","Pour donner plus de pouvoir au président"]},
+  {s:1,q:"Qui sanctionne l'auteur d'un vol ?",a:"La justice (le juge)",w:["La police","Le maire","La victime elle-même"]},
+  {s:1,q:"Quel est le rôle du Gouvernement ?",a:"Conduire la politique de la Nation",w:["Voter les lois","Juger les criminels","Élire le président"]},
+  {s:1,q:"Un ministre qui ne respecte pas la loi peut-il être sanctionné ?",a:"Oui, il peut être sanctionné et jugé",w:["Non, les ministres bénéficient d'une immunité totale","Oui, mais seulement après la fin de ses fonctions","Non, seul le président peut le sanctionner"]},
+  {s:1,q:"Combien y a-t-il de députés à l'Assemblée nationale ?",a:"577",w:["348","450","600"]},
+  {s:1,q:"Qui peut voter en France ?",a:"Les citoyens remplissant les conditions légales selon l'élection",w:["Toute personne vivant en France","Uniquement les personnes nées en France","Toute personne de plus de 16 ans"]},
+  {s:1,q:"Quelle est la durée du mandat des sénateurs ?",a:"6 ans",w:["4 ans","5 ans","7 ans"]},
+  {s:1,q:"Quels sont les trois pouvoirs ?",a:"Exécutif, législatif, judiciaire",w:["Politique, militaire, économique","Présidentiel, parlementaire, juridique","National, régional, local"]},
+  {s:1,q:"Le président de la République a-t-il tous les pouvoirs ?",a:"Non",w:["Oui, car il est élu par le peuple","Non, sauf en période de guerre","Oui, en période de crise uniquement"]},
+  {s:1,q:"Qu'est-ce qu'un préfet ?",a:"Le représentant de l'État dans le territoire",w:["Le chef d'un parti politique","Un juge au tribunal","Le directeur d'une école"]},
+  {s:1,q:"Quelle condition est nécessaire pour voter ?",a:"Être majeur, avoir le droit de vote et être inscrit sur les listes électorales",w:["Avoir un emploi","Avoir un diplôme","Résider en France depuis 10 ans"]},
+  {s:1,q:"Qui dirige la commune ?",a:"Le maire",w:["Le préfet","Le député","Le Premier ministre"]},
+  {s:1,q:"Quel est le régime politique de la France aujourd'hui ?",a:"Une République démocratique",w:["Une monarchie parlementaire","Un État fédéral","Une dictature éclairée"]},
+  {s:1,q:"Qu'est-ce que l'Hôtel de Matignon ?",a:"La résidence et le siège du Premier ministre",w:["Le palais du président de la République","Le siège de l'Assemblée nationale","Un musée national"]},
+  {s:1,q:"Que compose le Parlement ?",a:"L'Assemblée nationale et le Sénat",w:["Le Gouvernement et le Sénat","Le Conseil constitutionnel et l'Assemblée","Le président et les ministres"]},
+  {s:1,q:"Quel est le rôle du président de la République ?",a:"Chef de l'État, garant des institutions",w:["Chef du Gouvernement","Chef de la justice","Chef des armées uniquement"]},
+  {s:1,q:"Quel est le rôle du Premier ministre ?",a:"Chef du Gouvernement, il dirige son action",w:["Chef de l'État","Président du Sénat","Chef de la diplomatie"]},
+  {s:1,q:"Qui est le chef du Gouvernement ?",a:"Le Premier ministre",w:["Le président de la République","Le président de l'Assemblée nationale","Le ministre de l'Intérieur"]},
+  {s:1,q:"Combien y a-t-il de régions en France ?",a:"18",w:["13","22","27"]},
+  {s:1,q:"Quel est le rôle du Défenseur des droits ?",a:"Défendre les droits et libertés, aider en cas de discrimination ou litige avec un service public",w:["Défendre la France à l'étranger","Diriger la police nationale","Rédiger les lois"]},
+  {s:1,q:"Depuis quand l'euro est-il la monnaie utilisée au quotidien en France ?",a:"2002",w:["1992","1999","2005"]},
+  {s:1,q:"Quel est le rôle principal du département ?",a:"L'action sociale et les solidarités",w:["La défense nationale","L'éducation supérieure","Le commerce international"]},
+  {s:1,q:"Quel est le rôle principal des communes ?",a:"Les services de proximité",w:["La politique étrangère","Le vote des lois","La défense du territoire"]},
+  {s:1,q:"Combien y a-t-il environ de communes en France ?",a:"Environ 35 000",w:["Environ 5 000","Environ 15 000","Environ 100 000"]},
+  {s:1,q:"Quel traité est lié à la construction de l'Union européenne ?",a:"Le traité de Maastricht",w:["Le traité de Versailles","Le traité de Paris de 1763","Le traité de Westphalie"]},
+  {s:1,q:"Quel État a quitté l'Union européenne en 2020 ?",a:"Le Royaume-Uni",w:["La Norvège","La Suisse","L'Islande"]},
+  {s:1,q:"Quelle est la devise de l'Union européenne ?",a:"Unie dans la diversité",w:["Liberté, Égalité, Fraternité","Paix et prospérité","Force et honneur"]},
+  {s:1,q:"Quel est l'hymne de l'Union européenne ?",a:"L'Ode à la joie",w:["La Marseillaise","L'hymne à l'Europe","Le Chant des nations"]},
+  {s:1,q:"Combien d'étoiles figurent sur le drapeau européen ?",a:"12",w:["27","15","10"]},
+  {s:1,q:"De quelle couleur est le drapeau européen ?",a:"Bleu (avec des étoiles dorées)",w:["Rouge et blanc","Vert et blanc","Bleu, blanc et rouge"]},
+  {s:1,q:"En quelle année le traité de Maastricht a-t-il été signé ?",a:"1992",w:["1957","1985","2002"]},
+  {s:1,q:"Où se trouve le siège du Parlement européen ?",a:"Strasbourg",w:["Bruxelles","Luxembourg","Paris"]},
+  {s:1,q:"Où se trouve le siège de la Commission européenne ?",a:"Bruxelles",w:["Strasbourg","Luxembourg","La Haye"]},
+  {s:1,q:"Lequel de ces pays n'est PAS membre de l'Union européenne ?",a:"La Suisse",w:["L'Allemagne","L'Italie","La Belgique"]},
+  {s:1,q:"Quand est la Journée de l'Europe ?",a:"Le 9 mai",w:["Le 14 juillet","Le 1er mai","Le 8 mars"]},
+  {s:1,q:"À quelle fréquence ont lieu les élections européennes ?",a:"Tous les 5 ans",w:["Tous les 3 ans","Tous les 4 ans","Tous les 6 ans"]},
+  {s:1,q:"Qui peut voter aux élections européennes en France ?",a:"Les électeurs ressortissants d'un pays de l'UE remplissant les conditions",w:["Uniquement les citoyens français","Toute personne vivant en France","Uniquement les personnes de plus de 25 ans"]},
+  {s:1,q:"La France est-elle un pays fondateur de l'Union européenne ?",a:"Oui",w:["Non, elle a rejoint l'UE en 1973","Oui, avec le traité de Versailles en 1919","Non, elle a rejoint l'UE en 1986"]},
+
+  {s:2,q:"À quelle liberté la PMA (procréation médicalement assistée) fait-elle référence ?",a:"La liberté personnelle et le droit de disposer de son projet familial",w:["La liberté d'expression","La liberté de circulation","La liberté d'entreprendre"]},
+  {s:2,q:"Pourquoi l'État peut-il restreindre certains droits ?",a:"Au nom de l'intérêt général et de l'ordre public",w:["Pour punir les citoyens","Pour favoriser certains groupes","Sans aucune raison particulière"]},
+  {s:2,q:"Qui peut se marier en France ?",a:"Deux personnes majeures, librement, selon la loi",w:["Uniquement un homme et une femme de nationalité française","Uniquement les personnes de plus de 25 ans","Seulement avec l'autorisation du maire"]},
+  {s:2,q:"Peut-on toujours divorcer en France ?",a:"Oui, selon les procédures prévues par la loi",w:["Non, le divorce est interdit","Seulement si les deux époux sont d'accord","Seulement après 10 ans de mariage"]},
+  {s:2,q:"La peine de mort existe-t-elle en France ?",a:"Non, elle est abolie",w:["Oui, pour les crimes les plus graves","Oui, en temps de guerre","Elle est suspendue mais pas abolie"]},
+  {s:2,q:"Quelle célèbre citation vient de la Déclaration des droits de l'homme et du citoyen de 1789 ?",a:"« Les hommes naissent et demeurent libres et égaux en droits »",w:["« La France est une République indivisible »","« Liberté, Égalité, Fraternité »","« Le gouvernement du peuple, par le peuple, pour le peuple »"]},
+  {s:2,q:"L'avortement est-il autorisé en France ?",a:"Oui, dans le cadre de la loi",w:["Non, il est totalement interdit","Seulement en cas de danger pour la mère","Seulement avec l'accord du conjoint"]},
+  {s:2,q:"Que contient la Constitution ?",a:"Les règles fondamentales d'organisation de l'État et les grands principes",w:["Uniquement la liste des présidents de la République","Le budget annuel de l'État","Les lois du Code pénal"]},
+  {s:2,q:"Qu'est-ce que la liberté de la presse ?",a:"Informer et publier librement dans le respect de la loi",w:["Publier ce que l'on veut sans aucune limite","Seul l'État peut publier des informations","Les journalistes ont tous les droits"]},
+  {s:2,q:"De quoi parle la Charte de l'environnement ?",a:"Des droits et devoirs liés à la protection de l'environnement",w:["De la liberté d'expression","De l'organisation du gouvernement","Du droit au travail"]},
+  {s:2,q:"Qu'est-ce que la dignité humaine ?",a:"Le principe selon lequel chaque personne doit être respectée",w:["Le droit de gagner beaucoup d'argent","Le droit de ne pas travailler","Le droit de vivre sans règles"]},
+  {s:2,q:"Qu'est-ce que le droit de manifester ?",a:"Exprimer collectivement une opinion dans le cadre de la loi",w:["Bloquer les routes sans autorisation","Détruire des biens publics","Imposer ses idées par la force"]},
+  {s:2,q:"Que signifie PMA ?",a:"Procréation médicalement assistée",w:["Protection maternelle et alimentaire","Plan de modernisation administrative","Programme de mobilité académique"]},
+  {s:2,q:"Quel texte est le plus difficile à modifier en France ?",a:"La Constitution",w:["Le Code civil","Une loi ordinaire","Un décret ministériel"]},
+  {s:2,q:"Qu'est-ce que la liberté de croire ?",a:"La liberté de conscience et la liberté de religion",w:["L'obligation de choisir une religion","Le droit de convertir les autres de force","L'interdiction de l'athéisme"]},
+  {s:2,q:"Qu'est-ce que le droit de grève ?",a:"Cesser collectivement le travail pour défendre des revendications professionnelles",w:["Refuser de travailler sans raison","Empêcher les autres de travailler","Quitter définitivement son emploi"]},
+  {s:2,q:"Qu'est-ce que la Constitution ?",a:"Le texte fondamental de la République",w:["Un traité international","Le programme du gouvernement","Une loi comme les autres"]},
+  {s:2,q:"Qui peut demander à avorter en France ?",a:"La femme concernée",w:["Uniquement le médecin","Le conjoint de la femme","Le juge"]},
+  {s:2,q:"Une femme majeure française peut-elle voter ?",a:"Oui",w:["Non","Seulement aux élections municipales","Seulement si elle est mariée"]},
+  {s:2,q:"Peut-on tout dire sur les réseaux sociaux ?",a:"On est libre de s'exprimer mais responsable de ce qu'on publie",w:["Oui, Internet n'a aucune loi","Oui, il n'y a aucune sanction possible","Non, il est interdit de donner son opinion sur Internet"]},
+  {s:2,q:"A-t-on le droit de jeter un mégot par terre ?",a:"Non, c'est interdit et passible d'amende",w:["Oui, si aucune poubelle n'est à proximité","Non, mais aucune sanction n'est prévue","Oui, seul le plastique est interdit"]},
+  {s:2,q:"L'État peut-il limiter les libertés des citoyens ?",a:"Oui, dans certains cas prévus par la loi pour protéger l'intérêt général",w:["Non, jamais","Oui, selon la volonté du président uniquement","Seulement en temps de guerre"]},
+  {s:2,q:"Citez une attitude respectueuse de l'environnement.",a:"Trier ses déchets, économiser l'eau, réduire la pollution",w:["Jeter ses déchets dans la nature","Laisser couler l'eau en permanence","Brûler ses déchets dans son jardin"]},
+  {s:2,q:"Donnez un exemple d'obligation en France.",a:"Respecter la loi, scolariser ses enfants, payer ses impôts",w:["Voter à toutes les élections","Posséder une voiture","Adhérer à un parti politique"]},
+  {s:2,q:"Pourquoi peut-on limiter la liberté d'expression ?",a:"Pour protéger l'ordre public, les droits d'autrui et lutter contre la haine",w:["Pour empêcher toute critique du gouvernement","Pour interdire les journaux","Pour favoriser un seul parti politique"]},
+  {s:2,q:"Pourquoi faut-il trier les déchets ?",a:"Pour recycler et limiter la pollution",w:["Parce que les poubelles sont trop petites","Pour créer des emplois uniquement","Il n'est pas nécessaire de trier"]},
+  {s:2,q:"Que faire si vous êtes victime de violences ?",a:"Alerter, demander de l'aide, porter plainte, appeler les secours",w:["Régler le problème soi-même sans impliquer la justice","Attendre que la situation se calme d'elle-même","En parler uniquement à ses proches sans porter plainte"]},
+  {s:2,q:"Que faire face aux ordres de la police ou de la gendarmerie ?",a:"Obéir aux injonctions légales",w:["Les ignorer si on n'est pas d'accord","Demander à voir un avocat avant d'obéir","Négocier les conditions"]},
+  {s:2,q:"Quel est le rôle de la police ?",a:"Protéger les personnes, faire respecter la loi, maintenir l'ordre",w:["Voter les lois","Juger les criminels","Collecter les impôts"]},
+  {s:2,q:"Que signifie l'obligation d'assistance à personne en danger ?",a:"Porter secours ou appeler les secours",w:["Filmer la scène pour preuve et partir","Vérifier d'abord si la personne est assurée","Attendre l'arrivée des autorités sans intervenir"]},
+  {s:2,q:"Donnez un exemple de limitation de liberté pour l'intérêt général.",a:"Limitation de vitesse, interdiction de fumer dans certains lieux, règles sanitaires",w:["Interdiction de voter","Interdiction de parler en public","Interdiction de se déplacer en France"]},
+  {s:2,q:"Que faire si vous êtes témoin de violences ?",a:"Alerter et prévenir la police ou les secours",w:["Filmer et publier sur les réseaux","Ne rien faire","Intervenir physiquement seul"]},
+  {s:2,q:"Quelle est l'infraction la plus grave ?",a:"Le crime",w:["La contravention","Le délit","L'amende"]},
+  {s:2,q:"Quelle est l'obligation de toute personne résidant en France ?",a:"Respecter la loi",w:["Parler français couramment","Être de nationalité française","Avoir un emploi"]},
+  {s:2,q:"Donnez un exemple de crime.",a:"Meurtre ou viol",w:["Vol à l'étalage","Excès de vitesse","Injure publique"]},
+  {s:2,q:"Donnez un exemple de délit.",a:"Vol, harcèlement ou conduite en état d'ivresse",w:["Meurtre ou assassinat","Stationnement gênant ou tapage nocturne","Excès de vitesse de moins de 20 km/h"]},
+  {s:2,q:"Qui veille au maintien de l'ordre public ?",a:"La police et la gendarmerie, sous l'autorité de l'État",w:["Les citoyens eux-mêmes","Les associations","Les entreprises privées de sécurité"]},
+  {s:2,q:"Comment doit-on gérer ses déchets ?",a:"Ils doivent être triés et jetés dans les filières adaptées",w:["On peut les jeter n'importe où","On doit les brûler chez soi","On doit les enterrer dans son jardin"]},
+
+  {s:3,q:"Quel était le surnom de Louis XIV ?",a:"Le Roi-Soleil",w:["Le Bien-Aimé","Le Grand Monarque","Le Roi des Francs"]},
+  {s:3,q:"Quel roi a été exécuté pendant la Révolution française ?",a:"Louis XVI",w:["Louis XIV","Louis XV","Henri IV"]},
+  {s:3,q:"En quelle année Napoléon Ier est-il devenu empereur ?",a:"1804",w:["1789","1799","1815"]},
+  {s:3,q:"Quel personnage est lié à la République française et à la Résistance ?",a:"Jean Moulin",w:["Napoléon Bonaparte","Louis XIV","Marie-Antoinette"]},
+  {s:3,q:"Quand le général de Gaulle a-t-il lancé son appel ?",a:"Le 18 juin 1940",w:["Le 14 juillet 1940","Le 8 mai 1945","Le 6 juin 1944"]},
+  {s:3,q:"Pourquoi la Shoah est-elle étudiée à l'école ?",a:"Pour transmettre la mémoire, comprendre le crime et lutter contre l'antisémitisme et le racisme",w:["Pour enseigner la géographie de l'Europe","Pour glorifier les victoires militaires françaises","Pour étudier les relations internationales actuelles"]},
+  {s:3,q:"Quel pays a été colonisé par la France ?",a:"L'Algérie",w:["Le Brésil","L'Australie","La Pologne"]},
+  {s:3,q:"Depuis quand le président est-il élu au suffrage universel direct ?",a:"Depuis 1962",w:["Depuis 1789","Depuis 1945","Depuis 1981"]},
+  {s:3,q:"Quelle a été la première étape de la construction européenne en 1951 ?",a:"La CECA (Communauté européenne du charbon et de l'acier)",w:["L'Union européenne","La zone euro","L'espace Schengen"]},
+  {s:3,q:"Qui était président de la République lors de l'abolition de la peine de mort ?",a:"François Mitterrand",w:["Charles de Gaulle","Jacques Chirac","Valéry Giscard d'Estaing"]},
+  {s:3,q:"Quel régime a été mis en place en 1792 ?",a:"La République",w:["L'Empire","La Monarchie constitutionnelle","La Restauration"]},
+  {s:3,q:"Qui est une grande figure de la Résistance ?",a:"Jean Moulin",w:["Napoléon III","Louis XVI","Cardinal de Richelieu"]},
+  {s:3,q:"Qu'ont obtenu les femmes en 1944 ?",a:"Le droit de vote",w:["Le droit de travailler","Le droit de divorcer","Le droit de posséder un bien"]},
+  {s:3,q:"Quelle organisation internationale a été créée en 1945 ?",a:"L'ONU (Organisation des Nations unies)",w:["L'Union européenne","L'OTAN","L'UNESCO"]},
+  {s:3,q:"Quelle peine a été supprimée en 1981 ?",a:"La peine de mort",w:["La peine de prison","Les travaux forcés","L'exil"]},
+  {s:3,q:"En quelle année l'euro est-il devenu la monnaie utilisée en France ?",a:"2002",w:["1992","1999","2005"]},
+  {s:3,q:"Quand a débuté la Première Guerre mondiale ?",a:"1914",w:["1905","1918","1939"]},
+  {s:3,q:"Où a eu lieu le Débarquement de 1944 ?",a:"En Normandie",w:["En Provence uniquement","En Bretagne","À Paris"]},
+  {s:3,q:"Quel continent a été le plus concerné par la décolonisation française après la guerre ?",a:"L'Afrique",w:["L'Asie","L'Amérique du Sud","L'Europe"]},
+  {s:3,q:"Que commémore-t-on le 8 mai ?",a:"La victoire de 1945 (fin de la Seconde Guerre mondiale en Europe)",w:["La Révolution française","La fête du travail","L'armistice de 1918"]},
+  {s:3,q:"Quelle mer ou quel océan borde la France métropolitaine ?",a:"L'océan Atlantique, la Manche, la mer du Nord et la Méditerranée",w:["L'océan Atlantique, la mer Baltique et la Méditerranée","La Méditerranée, la mer Noire et l'océan Atlantique","L'océan Atlantique, la Manche et la mer Baltique"]},
+  {s:3,q:"Citez un pays ayant une frontière terrestre avec la France métropolitaine.",a:"L'Espagne, l'Italie, l'Allemagne, la Belgique, la Suisse, entre autres",w:["Le Royaume-Uni, les Pays-Bas et le Portugal","Le Portugal, la Pologne et la Grèce","Le Royaume-Uni, le Danemark et l'Autriche"]},
+  {s:3,q:"Quelle ville française est un grand port maritime ?",a:"Marseille",w:["Lyon","Toulouse","Strasbourg"]},
+  {s:3,q:"Quelle mer sépare la France de l'Angleterre ?",a:"La Manche",w:["La Méditerranée","La mer du Nord","L'océan Atlantique"]},
+  {s:3,q:"Qu'est-ce que la France d'outre-mer ?",a:"Les territoires français situés hors de l'Europe",w:["Les ambassades françaises à l'étranger","Les régions frontalières","Les îles de la Méditerranée"]},
+  {s:3,q:"Quelle chaîne de montagnes sépare la France de l'Espagne ?",a:"Les Pyrénées",w:["Les Alpes","Le Jura","Les Vosges"]},
+  {s:3,q:"Quelle île française se trouve dans l'océan Indien ?",a:"La Réunion",w:["La Corse","La Guadeloupe","La Martinique"]},
+  {s:3,q:"Quelle est la population approximative de la France ?",a:"Environ 68 millions d'habitants",w:["Environ 45 millions","Environ 90 millions","Environ 120 millions"]},
+  {s:3,q:"Quel fleuve traverse Paris ?",a:"La Seine",w:["La Loire","Le Rhône","La Garonne"]},
+  {s:3,q:"Quel pays se trouve à la frontière nord-est de la France ?",a:"L'Allemagne",w:["Le Portugal","Le Royaume-Uni","La Pologne"]},
+  {s:3,q:"Où se trouvent les principales activités économiques en France ?",a:"Dans les grandes villes et métropoles",w:["Uniquement à Paris","Dans les zones rurales","Sur les îles françaises"]},
+  {s:3,q:"Quel pays attire le plus de visiteurs internationaux chaque année ?",a:"La France",w:["Les États-Unis","L'Espagne","L'Italie"]},
+  {s:3,q:"Où habite la majorité des Français ?",a:"En ville, dans les aires urbaines",w:["À la campagne","En bord de mer uniquement","À la montagne"]},
+  {s:3,q:"Quelle est la région la plus peuplée de France ?",a:"L'Île-de-France",w:["La Provence-Alpes-Côte d'Azur","L'Occitanie","Les Hauts-de-France"]},
+  {s:3,q:"Citez une ville faisant partie des plus grandes métropoles françaises.",a:"Paris, Lyon, Marseille ou Bordeaux",w:["Ajaccio, Pau ou Limoges","Perpignan, Troyes ou Brest","Valence, Colmar ou Gap"]},
+  {s:3,q:"Quand peut-on visiter gratuitement des lieux culturels en France ?",a:"Lors des Journées européennes du patrimoine ou les premiers dimanches du mois",w:["Tous les jours de la semaine","Uniquement le 14 juillet","Jamais, tout est payant"]},
+  {s:3,q:"Combien de personnes parlent français dans le monde ?",a:"Environ 320 à 400 millions",w:["Environ 50 millions","Environ 1 milliard","Environ 10 millions"]},
+  {s:3,q:"Qui est Marguerite Yourcenar ?",a:"Une écrivaine française",w:["Une scientifique","Une reine de France","Une chanteuse"]},
+  {s:3,q:"Citez un peintre français célèbre.",a:"Claude Monet",w:["Pablo Picasso","Vincent van Gogh","Léonard de Vinci"]},
+  {s:3,q:"Citez un musée situé à Paris.",a:"Le Louvre",w:["Le British Museum","Le musée du Prado","Le MoMA"]},
+  {s:3,q:"Qui est Auguste Rodin ?",a:"Un sculpteur français",w:["Un peintre","Un musicien","Un architecte"]},
+  {s:3,q:"Quel est le classement du français parmi les langues les plus parlées au monde ?",a:"5e langue par nombre de locuteurs",w:["1re langue mondiale","10e langue mondiale","20e langue mondiale"]},
+  {s:3,q:"Quelle cathédrale a été touchée par un incendie en 2019 ?",a:"Notre-Dame de Paris",w:["La cathédrale de Reims","La cathédrale de Chartres","La cathédrale de Strasbourg"]},
+  {s:3,q:"Citez une écrivaine française célèbre.",a:"George Sand, Marguerite Duras ou Marguerite Yourcenar",w:["Jane Austen","Virginia Woolf","Agatha Christie"]},
+  {s:3,q:"Citez un célèbre musicien ou compositeur français.",a:"Claude Debussy ou Georges Bizet",w:["Ludwig van Beethoven","Wolfgang Amadeus Mozart","Antonio Vivaldi"]},
+  {s:3,q:"Qui est Auguste Renoir ?",a:"Un peintre français",w:["Un sculpteur","Un architecte","Un musicien"]},
+  {s:3,q:"Quelle est la grande fête nationale française ?",a:"Le 14 juillet",w:["Le 8 mai","Le 11 novembre","Le 1er janvier"]},
+
+  {s:4,q:"Quel type de mariage est reconnu par l'État en France ?",a:"Le mariage civil",w:["Le mariage religieux","Le mariage traditionnel","Le mariage coutumier"]},
+  {s:4,q:"Comment inscrire un enfant à l'école publique ?",a:"Auprès de la mairie, puis de l'école",w:["Directement auprès du ministère de l'Éducation","Par Internet uniquement","Auprès de la préfecture"]},
+  {s:4,q:"En cas de divorce, qui exerce l'autorité parentale ?",a:"En principe, les deux parents",w:["Uniquement la mère","Uniquement le père","Le juge remplace les parents"]},
+  {s:4,q:"Quelle aide existe pour avoir un avocat quand on a peu de moyens ?",a:"L'aide juridictionnelle",w:["L'aide au logement","Le RSA","La prime d'activité"]},
+  {s:4,q:"Où déclare-t-on une naissance ?",a:"À la mairie",w:["À l'hôpital uniquement","À la préfecture","Au commissariat"]},
+  {s:4,q:"Quelle condition faut-il remplir pour passer le permis de conduire ?",a:"Avoir l'âge requis et réussir les épreuves (code et conduite)",w:["Avoir 25 ans minimum","Posséder un véhicule","Avoir un emploi"]},
+  {s:4,q:"Quand un bail locatif est-il valide ?",a:"Quand il est écrit et conforme à la loi",w:["Un accord oral suffit toujours","Quand le propriétaire le décide seul","Seulement s'il est signé devant un notaire"]},
+  {s:4,q:"Où jeter un lave-vaisselle cassé ?",a:"En déchèterie ou dans la filière encombrants/recyclage",w:["Dans la poubelle ordinaire","Dans la rue","Dans un cours d'eau"]},
+  {s:4,q:"Quel est le numéro d'appel de la police ?",a:"17",w:["15","18","112"]},
+  {s:4,q:"Qui peut accéder aux soins en France ?",a:"Toute personne peut accéder aux soins",w:["Uniquement les citoyens français","Uniquement les personnes qui travaillent","Uniquement les personnes assurées"]},
+  {s:4,q:"La contraception est-elle accessible en France ?",a:"Oui, à toutes les personnes concernées",w:["Non, elle est interdite","Seulement pour les femmes mariées","Seulement sur ordonnance d'un spécialiste"]},
+  {s:4,q:"Les informations médicales sont-elles confidentielles ?",a:"Oui, elles sont protégées par le secret médical",w:["Non, elles sont publiques","Seulement pour les maladies graves","Le médecin peut les partager librement"]},
+  {s:4,q:"L'inscription à l'Assurance maladie est-elle obligatoire ?",a:"Oui, elle est obligatoire pour la prise en charge des soins",w:["Non, c'est facultatif","Seulement pour les salariés","Seulement après 5 ans de résidence"]},
+  {s:4,q:"Qui peut bénéficier du congé parental d'éducation ?",a:"Le père ou la mère salarié(e) remplissant les conditions",w:["Uniquement la mère","Uniquement le père","Uniquement les fonctionnaires"]},
+  {s:4,q:"De quoi s'occupe le conseil de prud'hommes ?",a:"Des litiges entre salariés et employeurs",w:["Des affaires criminelles","Des litiges entre voisins","Des affaires familiales"]},
+  {s:4,q:"A-t-on le droit de travailler sans être déclaré ?",a:"Non, c'est illégal",w:["Oui, si on est d'accord avec l'employeur","Oui, pour les petits travaux","Non, sauf pour les travaux bénévoles entre amis"]},
+  {s:4,q:"Si l'employeur veut faire travailler un salarié au-delà des horaires prévus, que se passe-t-il ?",a:"Il doit respecter la loi et le contrat ; les heures supplémentaires sont encadrées",w:["Le salarié doit obéir sans condition","L'employeur peut exiger ce qu'il veut","Aucune loi n'encadre les heures de travail"]},
+  {s:4,q:"Quelle est la mission principale de France Travail (ex-Pôle emploi) ?",a:"Accompagner vers l'emploi et l'indemnisation chômage",w:["Collecter les impôts","Délivrer les titres de séjour","Former les fonctionnaires"]},
+  {s:4,q:"A-t-on le droit d'adhérer à un syndicat dans l'entreprise ?",a:"Oui, c'est un droit",w:["Non, c'est interdit","Seulement avec l'accord de l'employeur","Seulement dans les entreprises publiques"]},
+  {s:4,q:"Existe-t-il un droit de grève en France ?",a:"Oui, les salariés peuvent cesser collectivement le travail pour des revendications professionnelles",w:["Non, la grève est interdite","Seulement dans le secteur public","Seulement avec l'autorisation du gouvernement"]},
+  {s:4,q:"Quelles conditions faut-il remplir pour toucher le chômage ?",a:"Avoir travaillé suffisamment et remplir les conditions légales",w:["Il suffit de s'inscrire à France Travail","Aucune condition n'est requise","Il faut avoir travaillé au moins 10 ans"]},
+  {s:4,q:"Qu'est-ce que l'école maternelle ?",a:"L'école pour les jeunes enfants avant l'élémentaire",w:["Une crèche pour bébés","Un collège","Une école privée"]},
+  {s:4,q:"Quel diplôme obtient-on à la fin du collège ?",a:"Le brevet (DNB)",w:["Le baccalauréat","Le CAP","La licence"]},
+  {s:4,q:"Quel droit ont les parents d'élèves ?",a:"Participer à la vie scolaire et élire leurs représentants",w:["Choisir les professeurs","Modifier le programme scolaire","Décider des notes de leur enfant"]},
+  {s:4,q:"Qui peut manger à la cantine scolaire ?",a:"Les élèves inscrits, selon les règles de la commune ou de l'établissement",w:["Uniquement les enfants de fonctionnaires","Tous les habitants de la commune","Uniquement les enfants de familles pauvres"]},
+  {s:4,q:"À quel âge l'instruction est-elle obligatoire en France ?",a:"À partir de 3 ans",w:["À partir de 6 ans","À partir de 5 ans","À partir de 7 ans"]},
+  {s:4,q:"À quel âge atteint-on la majorité en France ?",a:"18 ans",w:["16 ans","21 ans","25 ans"]},
+  {s:4,q:"Qu'est-il interdit aux parents de faire à l'école ?",a:"Perturber le fonctionnement du service ou imposer des pratiques contraires aux règles",w:["Rencontrer les enseignants","Participer aux conseils de classe","Accompagner les sorties scolaires"]},
+  {s:4,q:"Quel motif d'absence est accepté par l'école ?",a:"La maladie ou un motif légitime",w:["Les vacances en famille hors période scolaire","La fatigue de l'enfant","Une émission de télévision importante"]},
+  {s:4,q:"Que risque-t-on en cas de non-respect de l'obligation d'instruction ?",a:"Des sanctions prévues par la loi (amendes, voire sanctions pénales)",w:["Rien du tout","Une simple lettre d'avertissement sans suite","Le retrait de la nationalité"]},
+  {s:4,q:"Quand ont lieu les vacances scolaires de Noël ?",a:"Fin décembre et début janvier",w:["En novembre","En février","En mars"]},
+  {s:4,q:"Un enfant en situation de handicap a-t-il le droit d'aller à l'école ?",a:"Oui, il a droit à la scolarisation et à des aménagements adaptés",w:["Non, il doit rester à la maison","Seulement dans des établissements spécialisés","Seulement si son handicap est léger"]}
+];
+
+var EXAM_COUNT = 40;
+var PASS_THRESHOLD = 70;
+var STORAGE_KEY = "examen_civique_history";
+var SR_KEY = "examen_civique_sr";
+
+var selected = new Set([0,1,2,3,4]);
+var pool = [];
+var idx = 0;
+var score = 0;
+var answered = false;
+var quizResults = [];
+var currentMode = "practice";
+var historyFilter = "all";
+
+function shuffle(arr) {
+  for (var i = arr.length - 1; i > 0; i--) {
+    var j = Math.floor(Math.random() * (i + 1));
+    var tmp = arr[i]; arr[i] = arr[j]; arr[j] = tmp;
+  }
+  return arr;
+}
+
+function el(id) { return document.getElementById(id); }
+
+function makeEl(tag, cls, text) {
+  var e = document.createElement(tag);
+  if (cls) e.className = cls;
+  if (text) e.textContent = text;
+  return e;
+}
+
+function showView(id) {
+  document.querySelectorAll(".view").forEach(function(v) { v.classList.remove("active"); });
+  el(id).classList.add("active");
+}
+
+function showModeSelect() { showView("modeSelect"); }
+
+function showPractice() {
+  showView("home");
+  buildHome();
+}
+
+function showHistory() {
+  showView("history");
+  renderHistory();
+}
+
+function buildHome() {
+  var grid = el("sectionGrid");
+  grid.textContent = "";
+  var counts = [0,0,0,0,0];
+  DB.forEach(function(q){ counts[q.s]++; });
+  SECTIONS.forEach(function(name, i) {
+    var btn = makeEl("div", "section-btn" + (selected.has(i) ? " selected" : ""));
+    var numSpan = makeEl("span", "num", String(i+1));
+    var nameSpan = makeEl("span", "", name);
+    var countSpan = makeEl("span", "count", counts[i] + " Q");
+    btn.appendChild(numSpan);
+    btn.appendChild(nameSpan);
+    btn.appendChild(countSpan);
+    btn.addEventListener("click", function() {
+      if (selected.has(i)) selected.delete(i); else selected.add(i);
+      btn.classList.toggle("selected");
+      el("selectAll").checked = selected.size === 5;
+      el("startBtn").disabled = selected.size === 0;
+    });
+    grid.appendChild(btn);
+  });
+}
+
+el("selectAll").addEventListener("change", function() {
+  if (this.checked) { selected = new Set([0,1,2,3,4]); } else { selected.clear(); }
+  buildHome();
+  el("startBtn").disabled = selected.size === 0;
+});
+
+function setBadge(areaId, text, extraCls) {
+  var area = el(areaId);
+  area.textContent = "";
+  if (text) {
+    var badge = makeEl("div", "exam-badge" + (extraCls ? " " + extraCls : ""), text);
+    area.appendChild(badge);
+  }
+}
+
+function startExam() {
+  currentMode = "exam";
+  pool = buildSRPool();
+  idx = 0; score = 0; answered = false; quizResults = [];
+  setBadge("examBadgeArea", "Examen blanc \u2014 40 questions");
+  el("progressFill").className = "progress-fill exam";
+  el("nextBtn").className = "next-btn exam";
+  showView("quiz");
+  showQuestion();
+}
+
+function startQuiz() {
+  if (selected.size === 0) return;
+  currentMode = "practice";
+  pool = shuffle(DB.filter(function(q){ return selected.has(q.s); }).slice());
+  idx = 0; score = 0; answered = false; quizResults = [];
+  setBadge("examBadgeArea", "");
+  el("progressFill").className = "progress-fill";
+  el("nextBtn").className = "next-btn";
+  showView("quiz");
+  showQuestion();
+}
+
+function showQuestion() {
+  answered = false;
+  var q = pool[idx];
+  el("qSection").textContent = SECTIONS[q.s];
+  el("qText").textContent = q.q;
+  el("qCounter").textContent = "Question " + (idx+1) + " / " + pool.length;
+  el("scoreCounter").textContent = "Score : " + score;
+  el("progressFill").style.width = ((idx / pool.length) * 100) + "%";
+  el("feedback").className = "feedback";
+  el("feedback").textContent = "";
+  el("nextBtn").style.display = "none";
+
+  var choices = shuffle([q.a].concat(q.w));
+  var container = el("choices");
+  container.textContent = "";
+  var labels = ["A","B","C","D"];
+  choices.forEach(function(c, ci) {
+    var btn = makeEl("button", "choice-btn");
+    var prefix = makeEl("span", "prefix", labels[ci] + ".");
+    btn.appendChild(prefix);
+    btn.appendChild(document.createTextNode(" " + c));
+    btn.setAttribute("data-value", c);
+    btn.addEventListener("click", function() { pick(btn, c, q.a, container); });
+    container.appendChild(btn);
+  });
+}
+
+function pick(btn, chosen, correct, container) {
+  if (answered) return;
+  answered = true;
+  var btns = container.querySelectorAll(".choice-btn");
+  btns.forEach(function(b) {
+    b.classList.add("locked");
+    if (b.getAttribute("data-value") === correct) b.classList.add("correct");
+  });
+  var fb = el("feedback");
+  if (chosen === correct) {
+    score++;
+    btn.classList.add("correct");
+    fb.className = "feedback show ok";
+    fb.textContent = "Bonne réponse !";
+    quizResults.push({q: pool[idx].q, s: pool[idx].s, ok: true});
+  } else {
+    btn.classList.add("wrong");
+    fb.className = "feedback show ko";
+    fb.textContent = "Mauvaise réponse. La bonne réponse est : " + correct;
+    quizResults.push({q: pool[idx].q, s: pool[idx].s, ok: false, yours: chosen, correct: correct});
+  }
+  el("scoreCounter").textContent = "Score : " + score;
+  el("nextBtn").style.display = "inline-block";
+  el("nextBtn").textContent = idx < pool.length - 1 ? "Question suivante" : "Voir les résultats";
+  el("nextBtn").focus();
+}
+
+function nextQuestion() {
+  idx++;
+  if (idx >= pool.length) { showResults(); return; }
+  showQuestion();
+}
+
+function showResults() {
+  showView("results");
+  var pct = Math.round((score / pool.length) * 100);
+  var pass = pct >= PASS_THRESHOLD;
+
+  if (currentMode === "exam") {
+    setBadge("resultsBadgeArea", "Résultat examen blanc");
+  } else {
+    setBadge("resultsBadgeArea", "");
+  }
+
+  el("resultsTitle").textContent = pass ? "Bravo !" : "Continue de réviser !";
+  el("scoreCircle").className = "score-circle " + (pass ? "pass" : "fail");
+  el("scoreNum").textContent = pct + "%";
+  el("scoreDenom").textContent = score + " / " + pool.length;
+
+  if (currentMode === "exam") {
+    el("resultsSub").textContent = pass
+      ? "Vous avez obtenu " + score + "/40. Seuil de réussite : 70%. Vous auriez réussi !"
+      : "Vous avez obtenu " + score + "/40. Seuil de réussite : 70%. Il faut encore réviser.";
+  } else {
+    el("resultsSub").textContent = pass
+      ? "Excellent ! " + score + " bonnes réponses sur " + pool.length + "."
+      : score + " bonnes réponses sur " + pool.length + ". Il faut environ 70% pour réussir.";
+  }
+
+  var reviewList = el("reviewList");
+  reviewList.textContent = "";
+  var errors = quizResults.filter(function(h){ return !h.ok; });
+  if (errors.length === 0) {
+    el("reviewSection").style.display = "none";
+  } else {
+    el("reviewSection").style.display = "block";
+    errors.forEach(function(e) {
+      var div = makeEl("div", "review-item ko");
+      var qLabel = makeEl("div", "", e.q);
+      qLabel.style.fontWeight = "600";
+      qLabel.style.marginBottom = "0.2rem";
+      var yourAns = makeEl("div", "", "Votre réponse : " + e.yours);
+      yourAns.style.color = "var(--wrong)";
+      var correctAns = makeEl("div", "", "Bonne réponse : " + e.correct);
+      correctAns.style.color = "var(--correct)";
+      div.appendChild(qLabel);
+      div.appendChild(yourAns);
+      div.appendChild(correctAns);
+      reviewList.appendChild(div);
+    });
+  }
+
+  saveRun(pct, pass, errors);
+}
+
+function restartSameMode() {
+  if (currentMode === "exam") {
+    startExam();
+  } else {
+    startQuiz();
+  }
+}
+
+// ---- localStorage ----
+
+function loadHistory() {
+  try {
+    var raw = localStorage.getItem(STORAGE_KEY);
+    return raw ? JSON.parse(raw) : [];
+  } catch(e) { return []; }
+}
+
+function saveHistoryData(data) {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+  } catch(e) {}
+}
+
+function saveRun(pct, pass, errors) {
+  var history = loadHistory();
+  history.unshift({
+    date: new Date().toISOString(),
+    mode: currentMode,
+    score: score,
+    total: pool.length,
+    pct: pct,
+    pass: pass,
+    errors: errors.map(function(e) {
+      return { q: e.q, s: e.s, yours: e.yours, correct: e.correct };
+    })
+  });
+  if (history.length > 50) history = history.slice(0, 50);
+  saveHistoryData(history);
+  updateSR(quizResults);
+}
+
+// ---- Spaced Repetition ----
+
+function loadSR() {
+  try {
+    var raw = localStorage.getItem(SR_KEY);
+    return raw ? JSON.parse(raw) : {};
+  } catch(e) { return {}; }
+}
+
+function saveSR(data) {
+  try {
+    localStorage.setItem(SR_KEY, JSON.stringify(data));
+  } catch(e) {}
+}
+
+function updateSR(results) {
+  var sr = loadSR();
+  var now = new Date().toISOString();
+  results.forEach(function(r) {
+    var key = r.q;
+    if (!sr[key]) {
+      sr[key] = { wrong: 0, right: 0, streak: 0, last: now };
+    }
+    sr[key].last = now;
+    if (r.ok) {
+      sr[key].right++;
+      sr[key].streak++;
+    } else {
+      sr[key].wrong++;
+      sr[key].streak = 0;
+    }
+  });
+  saveSR(sr);
+  updateSRCard();
+}
+
+function getSRWeight(sr, qText) {
+  var entry = sr[qText];
+  if (!entry) return 1;
+  if (entry.wrong === 0) return 0.3;
+  var errorRate = entry.wrong / (entry.wrong + entry.right);
+  var streakDecay = Math.max(0.2, 1 - entry.streak * 0.25);
+  var daysSince = (Date.now() - new Date(entry.last).getTime()) / 86400000;
+  var recency = Math.min(2, 1 + daysSince / 7);
+  return Math.max(0.2, errorRate * streakDecay * recency * 5);
+}
+
+function buildSRPool() {
+  var sr = loadSR();
+  var weighted = DB.map(function(q) {
+    return { q: q, w: getSRWeight(sr, q.q) };
+  });
+  weighted.sort(function(a, b) { return b.w - a.w; });
+  var topQuestions = weighted.slice(0, EXAM_COUNT).map(function(item) { return item.q; });
+  return shuffle(topQuestions);
+}
+
+
+function buildStatCard(num, label) {
+  var card = makeEl("div", "stat-card");
+  var numEl = makeEl("div", "stat-num", num);
+  var labelEl = makeEl("div", "stat-label", label);
+  card.appendChild(numEl);
+  card.appendChild(labelEl);
+  return card;
+}
+
+function renderHistory() {
+  var history = loadHistory();
+  var filtered = historyFilter === "all" ? history : history.filter(function(r) { return r.mode === historyFilter; });
+
+  var statsBar = el("statsBar");
+  statsBar.textContent = "";
+  if (history.length > 0) {
+    var totalRuns = history.length;
+    var examRuns = history.filter(function(r){ return r.mode === "exam"; });
+    var avgPct = Math.round(history.reduce(function(s, r){ return s + r.pct; }, 0) / totalRuns);
+    var passRate = examRuns.length > 0
+      ? Math.round(examRuns.filter(function(r){ return r.pass; }).length / examRuns.length * 100) + "%"
+      : "-";
+
+    statsBar.appendChild(buildStatCard(String(totalRuns), "Sessions"));
+    statsBar.appendChild(buildStatCard(avgPct + "%", "Score moyen"));
+    statsBar.appendChild(buildStatCard(passRate, "Taux réussite examens"));
+  }
+
+  var list = el("historyList");
+  list.textContent = "";
+
+  if (filtered.length === 0) {
+    var emptyMsg = makeEl("div", "empty-history",
+      "Aucune session enregistrée" + (historyFilter !== "all" ? " dans ce mode" : "") + ".");
+    list.appendChild(emptyMsg);
+    el("clearHistoryBtn").style.display = history.length > 0 ? "inline-block" : "none";
+    return;
+  }
+
+  el("clearHistoryBtn").style.display = "inline-block";
+
+  filtered.forEach(function(run, ri) {
+    var card = makeEl("div", "run-card " + (run.pass ? "pass" : "fail"));
+
+    var header = makeEl("div", "run-header");
+    var dateEl = makeEl("span", "run-date", formatDate(run.date));
+    var scoreEl = makeEl("span", "run-score " + (run.pass ? "pass" : "fail"), run.pct + "%");
+    header.appendChild(dateEl);
+    header.appendChild(scoreEl);
+    card.appendChild(header);
+
+    var modeLabel = run.mode === "exam" ? "Examen" : "Entraînement";
+    var modeBadge = makeEl("span", "run-mode " + run.mode, modeLabel);
+    card.appendChild(modeBadge);
+
+    var details = makeEl("div", "run-details",
+      run.score + "/" + run.total + " \u2014 " + run.errors.length + " erreur" + (run.errors.length !== 1 ? "s" : ""));
+    card.appendChild(details);
+
+    if (run.errors.length > 0) {
+      var errorsDiv = makeEl("div", "run-errors");
+
+      run.errors.forEach(function(err) {
+        var item = makeEl("div", "run-error-item");
+        var errQ = makeEl("div", "err-q", err.q);
+        var errYours = makeEl("div", "err-yours", "Votre réponse : " + err.yours);
+        var errCorrect = makeEl("div", "err-correct", "Bonne réponse : " + err.correct);
+        item.appendChild(errQ);
+        item.appendChild(errYours);
+        item.appendChild(errCorrect);
+        errorsDiv.appendChild(item);
+      });
+
+      card.appendChild(errorsDiv);
+      card.addEventListener("click", function() {
+        errorsDiv.classList.toggle("open");
+      });
+    }
+
+    list.appendChild(card);
+  });
+}
+
+function filterHistory(filter, tabEl) {
+  historyFilter = filter;
+  document.querySelectorAll(".history-tab").forEach(function(t) { t.classList.remove("active"); });
+  tabEl.classList.add("active");
+  renderHistory();
+}
+
+function clearHistory() {
+  if (!confirm("Effacer tout l'historique et les données de révision ? Cette action est irréversible.")) return;
+  try { localStorage.removeItem(STORAGE_KEY); localStorage.removeItem(SR_KEY); } catch(e) {}
+  renderHistory();
+}
+
+function formatDate(iso) {
+  var d = new Date(iso);
+  var day = String(d.getDate()).padStart(2, "0");
+  var month = String(d.getMonth() + 1).padStart(2, "0");
+  var year = d.getFullYear();
+  var h = String(d.getHours()).padStart(2, "0");
+  var m = String(d.getMinutes()).padStart(2, "0");
+  return day + "/" + month + "/" + year + " à " + h + ":" + m;
+}
+
+document.addEventListener("keydown", function(e) {
+  if (!answered) return;
+  if (!el("quiz").classList.contains("active")) return;
+  if (e.key === "Enter" || e.key === "ArrowRight" || e.key === " ") {
+    e.preventDefault();
+    nextQuestion();
+  }
+});
+
+buildHome();
+</script>
+</body>
+</html>
